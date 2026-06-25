@@ -1,0 +1,63 @@
+name: Deploy Infrastructure → Azure (Bicep)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'infra/**'
+      - '.github/workflows/deploy-infra.yml'
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: 'Target environment'
+        required: true
+        default: 'prod'
+        type: choice
+        options: [dev, staging, prod]
+
+jobs:
+  deploy_infra:
+    runs-on: ubuntu-latest
+    name: Bicep Deployment
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Create Resource Group (if not exists)
+        run: |
+          az group create \
+            --name ${{ secrets.RESOURCE_GROUP }} \
+            --location eastus2 \
+            --tags app=pixel environment=${{ github.event.inputs.environment || 'prod' }} \
+            --output none
+
+      - name: Validate Bicep template
+        run: |
+          az deployment group validate \
+            --resource-group ${{ secrets.RESOURCE_GROUP }} \
+            --template-file infra/main.bicep \
+            --parameters infra/parameters.json \
+            --parameters environment=${{ github.event.inputs.environment || 'prod' }}
+
+      - name: Deploy Bicep template
+        id: deploy
+        run: |
+          az deployment group create \
+            --resource-group ${{ secrets.RESOURCE_GROUP }} \
+            --template-file infra/main.bicep \
+            --parameters infra/parameters.json \
+            --parameters environment=${{ github.event.inputs.environment || 'prod' }} \
+            --output json > deployment_output.json
+          cat deployment_output.json
+
+      - name: Extract and store outputs
+        run: |
+          API_URL=$(cat deployment_output.json | jq -r '.properties.outputs.backendApiUrl.value')
+          WEB_URL=$(cat deployment_output.json | jq -r '.properties.outputs.staticWebAppUrl.value')
+          echo "Backend API: $API_URL"
+          echo "Frontend URL: $WEB_URL"

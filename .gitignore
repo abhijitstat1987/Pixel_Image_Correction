@@ -1,0 +1,57 @@
+# ── Python / Backend ──────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+venv/
+.venv/
+env/
+.env
+*.env.local
+
+# ── Node / Frontend ───────────────────────────────────────────────────────────
+node_modules/
+.pnpm-store/
+.vite/
+*.tsbuildinfo
+
+# ── OS / Editor ───────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/settings.json
+*.swp
+*.swo
+
+# ── Secrets & credentials ─────────────────────────────────────────────────────
+*.pem
+*.key
+*.cert
+secrets/
+credentials/
+
+# ── Build artifacts ───────────────────────────────────────────────────────────
+*.zip
+*.tar.gz
+backend_deploy.zip
+infra/.terraform/
+infra/*.tfstate
+infra/*.tfstate.backup
+infra/.terraform.lock.hcl
+
+# ── Logs ─────────────────────────────────────────────────────────────────────
+*.log
+logs/
+app_logs/
